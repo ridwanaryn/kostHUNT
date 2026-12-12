@@ -10,144 +10,216 @@
         <title>{{ $title ? $title.' — '.config('app.name') : config('app.name') }}</title>
 
         <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=space-grotesk:500,600,700|plus-jakarta-sans:400,500,600,700,800&display=swap" rel="stylesheet" />
+        <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800&display=swap" rel="stylesheet" />
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="font-sans bg-canvas text-onyx antialiased">
-        <div class="bg-yellow border-b-[3px] border-black overflow-hidden">
-            <div class="flex w-max animate-marquee py-2 text-[11px] font-bold uppercase tracking-widest">
-                @for ($i = 0; $i < 2; $i++)
-                    <span class="mx-6">360&deg; online survey</span>
-                    <span class="mx-2">&bull;</span>
-                    <span class="mx-6">Student cashback</span>
-                    <span class="mx-2">&bull;</span>
-                    <span class="mx-6">No deposit required</span>
-                    <span class="mx-2">&bull;</span>
-                    <span class="mx-6">Verified rooms only</span>
-                    <span class="mx-2">&bull;</span>
-                @endfor
-            </div>
-        </div>
-
-        <header x-data="{ open: false }" class="bg-canvas border-b-[3px] border-black sticky top-0 z-40">
+    <body class="font-sans bg-canvas text-ink antialiased flex flex-col min-h-screen">
+        <header x-data="{ open: false }" class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-stone-200/80">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="flex items-center justify-between h-20">
-                    <a href="{{ route('home') }}" class="shrink-0">
-                        <span class="inline-block bg-yellow border-[3px] border-black rounded-xl px-3 py-1.5 font-display text-lg font-black uppercase shadow-[3px_3px_0px_#000]">kostHUNT!</span>
-                    </a>
+                <div class="flex items-center justify-between h-16">
+                    <div class="flex items-center gap-8">
+                        <a href="{{ route('home') }}" class="shrink-0">
+                            <x-application-logo />
+                        </a>
 
-                    <nav class="hidden md:flex items-center gap-7 text-sm font-bold uppercase">
-                        <a href="{{ route('rooms.index') }}" class="hover:underline underline-offset-4">Browse rooms</a>
-                        <a href="{{ route('home') }}#why" class="hover:underline underline-offset-4">Why us</a>
-                    </nav>
+                        <nav class="hidden md:flex items-center gap-1">
+                            <x-nav-link :href="route('rooms.index')" :active="request()->routeIs('rooms.*') || request()->routeIs('buildings.*')">
+                                Browse rooms
+                            </x-nav-link>
+                            <x-nav-link :href="route('home').'#how-it-works'" :active="false">
+                                How it works
+                            </x-nav-link>
+                            @auth
+                                @if (auth()->user()->isTenant())
+                                    <x-nav-link :href="route('tenant.dashboard')" :active="request()->routeIs('tenant.dashboard')">
+                                        My stay
+                                    </x-nav-link>
+                                    <x-nav-link :href="route('tenant.bookings.index')" :active="request()->routeIs('tenant.bookings.*')">
+                                        Bookings
+                                    </x-nav-link>
+                                    <x-nav-link :href="route('tenant.favorites.index')" :active="request()->routeIs('tenant.favorites.*')">
+                                        Favorites
+                                    </x-nav-link>
+                                @elseif (auth()->user()->isOwner())
+                                    <x-nav-link :href="route('owner.dashboard')" :active="request()->routeIs('owner.*')">
+                                        Owner portal
+                                    </x-nav-link>
+                                @endif
+                            @endauth
+                        </nav>
+                    </div>
 
                     <div class="hidden md:flex items-center gap-3">
                         @auth
-                            <a href="{{ route('dashboard') }}"
-                               class="border-2 border-black rounded-xl px-4 py-2 text-sm font-bold uppercase bg-white shadow-[2px_2px_0px_#000] hover:-translate-y-0.5 transition">
-                                Dashboard
+                            <a href="{{ route('chat.index') }}"
+                               class="relative inline-flex items-center justify-center rounded-xl p-2 text-stone-600 hover:bg-stone-100 hover:text-ink transition"
+                               aria-label="Messages">
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 0 1-2.555-.337A5.972 5.972 0 0 1 5.41 20.97a5.969 5.969 0 0 1-.474-.065 4.48 4.48 0 0 0 .978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25Z" />
+                                </svg>
+                                @if (($unreadMessagesCount ?? 0) > 0)
+                                    <span class="absolute -top-0.5 -right-0.5 inline-flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-brand-700 px-1 text-[10px] font-bold text-white">
+                                        {{ $unreadMessagesCount }}
+                                    </span>
+                                @endif
                             </a>
-                            <form method="POST" action="{{ route('logout') }}">
-                                @csrf
-                                <button type="submit"
-                                        class="border-2 border-black rounded-xl px-4 py-2 text-sm font-bold uppercase bg-pink shadow-[2px_2px_0px_#000] hover:-translate-y-0.5 transition">
-                                    Log out
-                                </button>
-                            </form>
+
+                            <a href="{{ route('notifications.index') }}"
+                               class="relative inline-flex items-center justify-center rounded-xl p-2 text-stone-600 hover:bg-stone-100 hover:text-ink transition"
+                               aria-label="Notifications">
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
+                                </svg>
+                                @if (($unreadNotificationsCount ?? 0) > 0)
+                                    <span class="absolute -top-0.5 -right-0.5 inline-flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white">
+                                        {{ $unreadNotificationsCount }}
+                                    </span>
+                                @endif
+                            </a>
+
+                            <x-dropdown align="right" width="48">
+                                <x-slot name="trigger">
+                                    <button type="button"
+                                            class="inline-flex items-center gap-2 rounded-xl border border-stone-200 bg-white px-3 py-1.5 text-sm font-medium text-ink shadow-sm hover:bg-stone-50 transition">
+                                        <span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-brand-100 text-xs font-bold text-brand-800">
+                                            {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                                        </span>
+                                        <span class="max-w-[120px] truncate">{{ auth()->user()->name }}</span>
+                                        <svg class="h-4 w-4 text-stone-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                            <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.168l3.71-3.938a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd" />
+                                        </svg>
+                                    </button>
+                                </x-slot>
+                                <x-slot name="content">
+                                    <x-dropdown-link :href="route('dashboard')">Dashboard</x-dropdown-link>
+                                    <x-dropdown-link :href="route('profile.edit')">Profile</x-dropdown-link>
+                                    <div class="my-1 border-t border-stone-100"></div>
+                                    <form method="POST" action="{{ route('logout') }}">
+                                        @csrf
+                                        <x-dropdown-link :href="route('logout')" onclick="event.preventDefault(); this.closest('form').submit();">
+                                            Log out
+                                        </x-dropdown-link>
+                                    </form>
+                                </x-slot>
+                            </x-dropdown>
                         @else
-                            <a href="{{ route('login') }}" class="text-sm font-bold uppercase hover:underline underline-offset-4">Log in</a>
-                            <a href="{{ route('register') }}"
-                               class="border-2 border-black rounded-xl px-4 py-2 text-sm font-bold uppercase bg-pink shadow-[2px_2px_0px_#000] hover:-translate-y-0.5 transition">
-                                Register
+                            <a href="{{ route('login') }}" class="rounded-xl px-3.5 py-2 text-sm font-semibold text-stone-700 hover:bg-stone-100 hover:text-ink transition">
+                                Log in
+                            </a>
+                            <a href="{{ route('register') }}" class="kh-btn-primary">
+                                Get started
                             </a>
                         @endauth
                     </div>
 
-                    <button @click="open = ! open" class="md:hidden border-2 border-black rounded-lg p-2 bg-white" aria-label="Toggle menu">
+                    <button @click="open = ! open" type="button"
+                            class="md:hidden inline-flex items-center justify-center rounded-xl border border-stone-200 bg-white p-2 text-stone-700 hover:bg-stone-50"
+                            aria-label="Toggle menu">
                         <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                            <path :class="{'hidden': open, 'inline-flex': ! open }" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                            <path :class="{'hidden': ! open, 'inline-flex': open }" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                         </svg>
                     </button>
                 </div>
             </div>
 
-            <div x-show="open" x-cloak class="md:hidden border-t-[3px] border-black bg-white px-4 py-4 space-y-3">
-                <a href="{{ route('rooms.index') }}" class="block font-bold uppercase">Browse rooms</a>
-                <a href="{{ route('home') }}#why" class="block font-bold uppercase">Why us</a>
+            <div x-show="open" x-cloak class="md:hidden border-t border-stone-200 bg-white px-4 py-4 space-y-1">
+                <x-responsive-nav-link :href="route('rooms.index')" :active="request()->routeIs('rooms.*')">
+                    Browse rooms
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('home').'#how-it-works'" :active="false">
+                    How it works
+                </x-responsive-nav-link>
                 @auth
-                    <a href="{{ route('dashboard') }}" class="block font-bold uppercase">Dashboard</a>
-                    <form method="POST" action="{{ route('logout') }}">
+                    <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('*.dashboard')">
+                        Dashboard
+                    </x-responsive-nav-link>
+                    <x-responsive-nav-link :href="route('chat.index')" :active="request()->routeIs('chat.*')">
+                        <span>Messages</span>
+                        @if (($unreadMessagesCount ?? 0) > 0)
+                            <span class="rounded-full bg-brand-700 px-2 py-0.5 text-xs font-bold text-white">{{ $unreadMessagesCount }}</span>
+                        @endif
+                    </x-responsive-nav-link>
+                    <x-responsive-nav-link :href="route('notifications.index')" :active="request()->routeIs('notifications.*')">
+                        <span>Notifications</span>
+                        @if (($unreadNotificationsCount ?? 0) > 0)
+                            <span class="rounded-full bg-rose-600 px-2 py-0.5 text-xs font-bold text-white">{{ $unreadNotificationsCount }}</span>
+                        @endif
+                    </x-responsive-nav-link>
+                    <x-responsive-nav-link :href="route('profile.edit')" :active="request()->routeIs('profile.*')">
+                        Profile
+                    </x-responsive-nav-link>
+                    <form method="POST" action="{{ route('logout') }}" class="pt-2 border-t border-stone-100">
                         @csrf
-                        <button type="submit" class="block font-bold uppercase">Log out</button>
+                        <button type="submit" class="w-full text-left rounded-xl px-3 py-2.5 text-sm font-medium text-rose-600 hover:bg-rose-50 transition">
+                            Log out
+                        </button>
                     </form>
                 @else
-                    <a href="{{ route('login') }}" class="block font-bold uppercase">Log in</a>
-                    <a href="{{ route('register') }}" class="block font-bold uppercase">Register</a>
+                    <div class="pt-3 mt-2 border-t border-stone-100 grid grid-cols-2 gap-2">
+                        <a href="{{ route('login') }}" class="kh-btn-secondary text-center">Log in</a>
+                        <a href="{{ route('register') }}" class="kh-btn-primary text-center">Get started</a>
+                    </div>
                 @endauth
             </div>
         </header>
 
-        <main>
+        <main class="flex-1">
             {{ $slot }}
         </main>
 
-        <footer class="bg-white border-t-[4px] border-black mt-20">
+        <footer class="bg-white border-t border-stone-200 mt-20">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-                <div class="bg-yellow border-[3px] border-black rounded-2xl shadow-[6px_6px_0px_#000] p-6 md:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
-                    <div>
-                        <h3 class="font-display text-2xl font-black uppercase">Get student-only deals</h3>
-                        <p class="text-sm font-medium text-neutral-800">Join the newsletter for new rooms and promos.</p>
-                    </div>
-                    <div class="flex w-full md:w-auto gap-2">
-                        <input type="email" placeholder="you@campus.ac.id"
-                               class="w-full md:w-64 border-[3px] border-black rounded-lg px-3 py-2 bg-white focus:outline-none">
-                        <button type="button"
-                                class="bg-cyan border-[3px] border-black rounded-lg px-4 py-2 font-bold uppercase shadow-[3px_3px_0px_#000] hover:-translate-y-0.5 transition">
-                            Subscribe
-                        </button>
-                    </div>
-                </div>
-
-                <div class="mt-10 grid gap-8 md:grid-cols-4">
-                    <div>
-                        <span class="inline-block bg-yellow border-[3px] border-black rounded-xl px-3 py-1.5 font-display text-lg font-black uppercase shadow-[3px_3px_0px_#000]">kostHUNT!</span>
-                        <p class="mt-3 text-sm text-neutral-700">Find and rent your next kost without the drama.</p>
+                <div class="grid gap-10 md:grid-cols-4">
+                    <div class="md:col-span-1">
+                        <x-application-logo />
+                        <p class="mt-3 text-sm text-stone-600 leading-relaxed">
+                            Verified boarding houses with transparent pricing, instant booking, and direct owner chat.
+                        </p>
                     </div>
                     <div>
-                        <h4 class="font-display font-black uppercase mb-3">Explore</h4>
-                        <ul class="space-y-2 text-sm font-medium">
-                            <li><a href="{{ route('rooms.index') }}" class="hover:underline">All rooms</a></li>
-                            <li><a href="{{ route('rooms.index', ['sort' => 'price_asc']) }}" class="hover:underline">Cheapest first</a></li>
-                            <li><a href="{{ route('rooms.index', ['sort' => 'newest']) }}" class="hover:underline">Newest</a></li>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-stone-400 mb-3">Explore</h4>
+                        <ul class="space-y-2.5 text-sm font-medium text-stone-600">
+                            <li><a href="{{ route('rooms.index') }}" class="hover:text-brand-700 transition">All rooms</a></li>
+                            <li><a href="{{ route('rooms.index', ['sort' => 'price_asc']) }}" class="hover:text-brand-700 transition">Lowest price first</a></li>
+                            <li><a href="{{ route('rooms.index', ['sort' => 'newest']) }}" class="hover:text-brand-700 transition">Newest listings</a></li>
                         </ul>
                     </div>
                     <div>
-                        <h4 class="font-display font-black uppercase mb-3">Popular cities</h4>
-                        <ul class="space-y-2 text-sm font-medium">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-stone-400 mb-3">Popular cities</h4>
+                        <ul class="space-y-2.5 text-sm font-medium text-stone-600">
                             @foreach (['Bandung', 'Jakarta', 'Yogyakarta', 'Surabaya'] as $city)
-                                <li><a href="{{ route('rooms.index', ['city' => $city]) }}" class="hover:underline">{{ $city }}</a></li>
+                                <li><a href="{{ route('rooms.index', ['city' => $city]) }}" class="hover:text-brand-700 transition">{{ $city }}</a></li>
                             @endforeach
                         </ul>
                     </div>
                     <div>
-                        <h4 class="font-display font-black uppercase mb-3">Follow</h4>
-                        <div class="flex gap-2">
-                            <span class="border-2 border-black rounded-full px-3 py-1 text-xs font-bold bg-canvas">Instagram</span>
-                            <span class="border-2 border-black rounded-full px-3 py-1 text-xs font-bold bg-canvas">TikTok</span>
-                        </div>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-stone-400 mb-3">For kost owners</h4>
+                        <p class="text-sm text-stone-600 leading-relaxed">
+                            Manage rooms, bookings, monthly rent invoices, and maintenance requests in one workspace.
+                        </p>
+                        @auth
+                            <a href="{{ auth()->user()->isOwner() ? route('owner.dashboard') : route('dashboard') }}"
+                               class="inline-flex items-center gap-1.5 mt-3 text-sm font-semibold text-brand-700 hover:text-brand-800">
+                                Open dashboard &rarr;
+                            </a>
+                        @else
+                            <a href="{{ route('register') }}"
+                               class="inline-flex items-center gap-1.5 mt-3 text-sm font-semibold text-brand-700 hover:text-brand-800">
+                                List your kost &rarr;
+                            </a>
+                        @endauth
                     </div>
                 </div>
 
-                <p class="mt-10 text-xs font-bold text-neutral-600">&copy; {{ date('Y') }} kostHUNT! — Built as a Laravel portfolio project.</p>
+                <div class="mt-10 pt-6 border-t border-stone-100 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-stone-500">
+                    <p>&copy; {{ date('Y') }} kostHUNT. All rights reserved.</p>
+                    <p>Transparent boarding house discovery &amp; stay management.</p>
+                </div>
             </div>
         </footer>
 
-        @if (session('status'))
-            <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 4000)" x-cloak
-                 class="fixed bottom-6 right-6 z-50 max-w-sm bg-mint border-[3px] border-black rounded-xl px-5 py-3 font-bold shadow-[4px_4px_0px_#000]">
-                {{ session('status') }}
-            </div>
-        @endif
+        <x-flash-toast />
     </body>
 </html>

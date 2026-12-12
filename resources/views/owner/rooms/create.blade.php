@@ -1,14 +1,14 @@
 <x-app-layout>
     <x-slot name="header">
         <div>
-            <h2 class="font-display text-2xl font-black uppercase tracking-tight text-onyx">New Room</h2>
-            <p class="text-sm text-gray-600">{{ $building->name }}</p>
+            <h2 class="text-2xl font-bold tracking-tight text-ink">New room</h2>
+            <p class="text-sm text-stone-500 mt-0.5">{{ $building->name }}</p>
         </div>
     </x-slot>
 
     <div class="py-8">
-        <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white border-2 border-black rounded-2xl shadow-[6px_6px_0px_#000] p-6">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="kh-card p-6 sm:p-8">
                 @include('owner.rooms._form', [
                     'room' => null,
                     'building' => $building,

@@ -2,14 +2,18 @@
     @php $mine = $message->sender_id === auth()->id(); @endphp
 
     <div class="flex {{ $mine ? 'justify-end' : 'justify-start' }}">
-        <div class="max-w-[80%] border-2 border-black rounded-2xl px-3 py-2 shadow-[2px_2px_0px_#000] {{ $mine ? 'bg-cyan' : 'bg-white' }}">
+        <div class="max-w-[78%] rounded-2xl px-4 py-2.5 shadow-sm {{ $mine ? 'bg-brand-700 text-white rounded-br-sm' : 'bg-white border border-stone-200 text-ink rounded-bl-sm' }}">
             @unless ($mine)
-                <p class="text-[10px] font-black uppercase text-neutral-600">{{ $message->sender->name }}</p>
+                <p class="text-[11px] font-semibold text-stone-500 mb-0.5">{{ $message->sender->name }}</p>
             @endunless
-            <p class="text-sm whitespace-pre-line">{{ $message->body }}</p>
-            <p class="text-[10px] font-bold text-neutral-600 mt-1">{{ $message->created_at->format('d M Y H:i') }}</p>
+            <p class="text-sm whitespace-pre-line leading-relaxed">{{ $message->body }}</p>
+            <p class="text-[10px] mt-1 {{ $mine ? 'text-brand-100/80 text-right' : 'text-stone-400' }}">
+                {{ $message->created_at->format('d M Y H:i') }}
+            </p>
         </div>
     </div>
 @empty
-    <p class="text-center text-sm font-bold text-neutral-500 py-6">No messages yet. Say hello!</p>
+    <div class="py-12 text-center">
+        <p class="text-sm font-medium text-stone-500">No messages yet. Say hello to start the conversation!</p>
+    </div>
 @endforelse

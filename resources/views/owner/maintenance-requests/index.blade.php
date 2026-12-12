@@ -1,15 +1,18 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-display text-2xl font-black uppercase tracking-tight text-onyx">Maintenance Requests</h2>
+        <div>
+            <h2 class="text-2xl font-bold tracking-tight text-ink">Maintenance requests</h2>
+            <p class="text-sm text-stone-500 mt-0.5">Track repair tickets reported by tenants and post status updates.</p>
+        </div>
     </x-slot>
 
     <div class="py-8">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
             <form method="GET" action="{{ route('owner.maintenance-requests.index') }}"
-                  class="bg-white border-[3px] border-black rounded-2xl shadow-[4px_4px_0px_#000] p-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                  class="kh-card p-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <div>
-                    <label for="building_id" class="block text-xs font-black uppercase text-neutral-600 mb-1">Building</label>
-                    <select id="building_id" name="building_id" class="w-full border-2 border-black rounded-lg px-3 py-2 bg-white">
+                    <label for="building_id" class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">Building</label>
+                    <select id="building_id" name="building_id" class="kh-input">
                         <option value="">All</option>
                         @foreach ($buildings as $building)
                             <option value="{{ $building->id }}" @selected((int) ($filters['building_id'] ?? 0) === $building->id)>{{ $building->name }}</option>
@@ -17,8 +20,8 @@
                     </select>
                 </div>
                 <div>
-                    <label for="room_id" class="block text-xs font-black uppercase text-neutral-600 mb-1">Room</label>
-                    <select id="room_id" name="room_id" class="w-full border-2 border-black rounded-lg px-3 py-2 bg-white">
+                    <label for="room_id" class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">Room</label>
+                    <select id="room_id" name="room_id" class="kh-input">
                         <option value="">All</option>
                         @foreach ($rooms as $room)
                             <option value="{{ $room->id }}" @selected((int) ($filters['room_id'] ?? 0) === $room->id)>{{ $room->name }}</option>
@@ -26,8 +29,8 @@
                     </select>
                 </div>
                 <div>
-                    <label for="status" class="block text-xs font-black uppercase text-neutral-600 mb-1">Status</label>
-                    <select id="status" name="status" class="w-full border-2 border-black rounded-lg px-3 py-2 bg-white">
+                    <label for="status" class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">Status</label>
+                    <select id="status" name="status" class="kh-input">
                         <option value="">All</option>
                         @foreach (\App\Enums\MaintenanceStatus::cases() as $status)
                             <option value="{{ $status->value }}" @selected(($filters['status'] ?? '') === $status->value)>{{ $status->label() }}</option>
@@ -35,54 +38,54 @@
                     </select>
                 </div>
                 <div class="flex items-end gap-3">
-                    <button type="submit" class="bg-cyan border-2 border-black rounded-lg px-4 py-2 font-black uppercase shadow-[3px_3px_0px_#000]">Filter</button>
-                    <a href="{{ route('owner.maintenance-requests.index') }}" class="font-bold underline">Reset</a>
+                    <button type="submit" class="kh-btn-primary">Filter</button>
+                    <a href="{{ route('owner.maintenance-requests.index') }}" class="kh-btn-secondary">Reset</a>
                 </div>
             </form>
 
             @if ($requests->isEmpty())
-                <div class="bg-white border-[3px] border-black rounded-2xl p-10 text-center shadow-[4px_4px_0px_#000]">
-                    <p class="font-display text-xl font-black uppercase">No maintenance requests</p>
+                <div class="kh-card p-12 text-center">
+                    <h3 class="text-lg font-bold text-ink">No maintenance requests</h3>
+                    <p class="text-sm text-stone-600 mt-1">Submitted repair requests will appear here.</p>
                 </div>
             @else
                 <div class="grid gap-4">
                     @foreach ($requests as $maintenanceRequest)
-                        <div class="bg-white border-[3px] border-black rounded-2xl shadow-[4px_4px_0px_#000] p-5">
+                        <div class="kh-card p-6">
                             <div class="flex flex-wrap items-start justify-between gap-3">
                                 <div>
-                                    <h3 class="font-display text-lg font-black uppercase">{{ $maintenanceRequest->title }}</h3>
-                                    <p class="text-sm text-neutral-600">
+                                    <h3 class="text-base font-bold text-ink">{{ $maintenanceRequest->title }}</h3>
+                                    <p class="text-xs text-stone-500 mt-0.5">
                                         {{ $maintenanceRequest->room->name }} &middot; {{ $maintenanceRequest->room->building->name }}
                                         &middot; {{ $maintenanceRequest->tenant->name }}
                                     </p>
                                 </div>
-                                <span class="border-2 border-black rounded-full px-3 py-1 text-xs font-black uppercase {{ $maintenanceRequest->status->badgeClasses() }}">
+                                <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $maintenanceRequest->status->badgeClasses() }}">
                                     {{ $maintenanceRequest->status->label() }}
                                 </span>
                             </div>
 
-                            <p class="mt-2 text-sm text-neutral-800 whitespace-pre-line">{{ $maintenanceRequest->description }}</p>
+                            <p class="mt-3 text-sm text-stone-700 whitespace-pre-line leading-relaxed">{{ $maintenanceRequest->description }}</p>
 
                             <form method="POST" action="{{ route('owner.maintenance-requests.update', $maintenanceRequest) }}"
-                                  class="mt-4 grid gap-3 sm:grid-cols-[160px_1fr_auto] sm:items-end">
+                                  class="mt-5 pt-4 border-t border-stone-100 grid gap-3 sm:grid-cols-[180px_1fr_auto] sm:items-end">
                                 @csrf
                                 @method('PATCH')
                                 <div>
-                                    <label for="status-{{ $maintenanceRequest->id }}" class="block text-xs font-black uppercase text-neutral-600 mb-1">Status</label>
-                                    <select id="status-{{ $maintenanceRequest->id }}" name="status"
-                                            class="w-full border-2 border-black rounded-lg px-3 py-2 bg-white">
+                                    <label for="status-{{ $maintenanceRequest->id }}" class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">Status</label>
+                                    <select id="status-{{ $maintenanceRequest->id }}" name="status" class="kh-input">
                                         @foreach (\App\Enums\MaintenanceStatus::cases() as $status)
                                             <option value="{{ $status->value }}" @selected($maintenanceRequest->status === $status)>{{ $status->label() }}</option>
                                         @endforeach
                                     </select>
                                 </div>
                                 <div>
-                                    <label for="note-{{ $maintenanceRequest->id }}" class="block text-xs font-black uppercase text-neutral-600 mb-1">Owner note</label>
+                                    <label for="note-{{ $maintenanceRequest->id }}" class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">Owner note</label>
                                     <input id="note-{{ $maintenanceRequest->id }}" name="owner_note" type="text" maxlength="1000"
-                                           value="{{ $maintenanceRequest->owner_note }}"
-                                           class="w-full border-2 border-black rounded-lg px-3 py-2 bg-white">
+                                           value="{{ $maintenanceRequest->owner_note }}" placeholder="Add repair schedule or note for tenant..."
+                                           class="kh-input">
                                 </div>
-                                <button type="submit" class="bg-mint border-2 border-black rounded-lg px-4 py-2 font-black uppercase shadow-[3px_3px_0px_#000] hover:-translate-y-0.5 transition">
+                                <button type="submit" class="kh-btn-primary">
                                     Update
                                 </button>
                             </form>

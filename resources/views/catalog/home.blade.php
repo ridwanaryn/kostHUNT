@@ -1,201 +1,190 @@
-<x-public-layout title="Find your next kost">
-    {{-- Hero --}}
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 lg:pt-16">
-        <div class="grid lg:grid-cols-2 gap-10 items-center">
-            <div>
-                <span class="inline-block bg-pink border-2 border-black rounded-full px-3 py-1 text-xs font-black uppercase shadow-[2px_2px_0px_#000]">
-                    Gen-Z approved
+<x-public-layout title="Find a kost that feels like home">
+    {{-- Hero & Search Pill --}}
+    <section class="relative overflow-hidden border-b border-stone-200/80 bg-gradient-to-b from-brand-50/70 via-canvas to-canvas">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-14 lg:pt-20 lg:pb-20">
+            <div class="max-w-3xl mx-auto text-center">
+                <span class="inline-flex items-center gap-2 rounded-full bg-white border border-stone-200 px-3.5 py-1 text-xs font-semibold text-stone-700 shadow-sm">
+                    <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+                    {{ $availableRooms }} active {{ \Illuminate\Support\Str::plural('room', $availableRooms) }} ready to book
                 </span>
-                <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-black uppercase leading-[0.95] tracking-tight mt-4">
-                    Find your next kost.<br>
-                    <span class="bg-yellow px-2 inline-block mt-1">Zero drama.</span>
+
+                <h1 class="mt-5 text-4xl sm:text-5xl lg:text-[3.25rem] font-extrabold tracking-tight text-ink leading-[1.1]">
+                    Find a kost that feels like <span class="text-brand-700">home.</span>
                 </h1>
-                <p class="mt-5 text-neutral-700 font-medium max-w-md">
-                    Verified rooms, transparent prices, and instant booking. Built for students and young professionals.
+
+                <p class="mt-4 text-base sm:text-lg text-stone-600 max-w-2xl mx-auto leading-relaxed">
+                    Browse verified boarding houses with transparent monthly and yearly rates, real utility details, instant booking, and direct owner chat.
                 </p>
-                <div class="mt-6 flex flex-wrap gap-3">
-                    <a href="{{ route('rooms.index') }}"
-                       class="bg-cyan border-[3px] border-black rounded-xl px-5 py-3 font-black uppercase shadow-[4px_4px_0px_#000] hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0 active:translate-y-0 active:shadow-none transition">
-                        Browse rooms
-                    </a>
-                    <a href="{{ route('home') }}#why"
-                       class="bg-white border-[3px] border-black rounded-xl px-5 py-3 font-black uppercase shadow-[4px_4px_0px_#000] hover:-translate-x-0.5 hover:-translate-y-0.5 transition">
-                        Why kostHUNT?
-                    </a>
-                </div>
             </div>
 
-            <div class="bg-white border-[4px] border-black rounded-3xl shadow-[8px_8px_0px_#000] p-5 sm:p-6">
-                <h2 class="font-display text-xl font-black uppercase">Super fast search filter</h2>
-                <form action="{{ route('rooms.index') }}" method="GET" class="mt-4 space-y-3">
-                    <div>
-                        <label for="home-city" class="block text-xs font-bold uppercase tracking-wide mb-1">Location / campus</label>
-                        <input id="home-city" name="city" type="text" placeholder="Bandung, Depok, ..."
-                               class="w-full border-[3px] border-black rounded-xl px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-cyan">
+            {{-- Airbnb-style Search Pill --}}
+            <form action="{{ route('rooms.index') }}" method="GET"
+                  class="mt-8 max-w-4xl mx-auto bg-white border border-stone-200 rounded-2xl sm:rounded-full p-2 sm:p-2.5 shadow-float">
+                <div class="grid grid-cols-1 sm:grid-cols-[1.3fr_1fr_1fr_auto] gap-2 sm:gap-0 sm:divide-x sm:divide-stone-200 items-center">
+                    <div class="px-3.5 py-2 sm:py-1.5">
+                        <label for="home-city" class="block text-[11px] font-bold uppercase tracking-wider text-stone-500">Location</label>
+                        <input id="home-city" name="city" type="text" list="home-cities-list" placeholder="Bandung, Jakarta, Depok..."
+                               class="w-full border-0 bg-transparent p-0 text-sm font-medium text-ink placeholder:text-stone-400 focus:ring-0">
+                        <datalist id="home-cities-list">
+                            @foreach ($citiesList as $cityName)
+                                <option value="{{ $cityName }}"></option>
+                            @endforeach
+                        </datalist>
                     </div>
-                    <div>
-                        <label for="home-budget" class="block text-xs font-bold uppercase tracking-wide mb-1">Monthly budget</label>
+
+                    <div class="px-3.5 py-2 sm:py-1.5">
+                        <label for="home-budget" class="block text-[11px] font-bold uppercase tracking-wider text-stone-500">Monthly budget</label>
                         <select id="home-budget" name="max_price"
-                                class="w-full border-[3px] border-black rounded-xl px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-cyan">
+                                class="w-full border-0 bg-transparent p-0 text-sm font-medium text-ink focus:ring-0">
                             <option value="">Any budget</option>
-                            <option value="1500000">Under Rp 1.500.000</option>
-                            <option value="2500000">Under Rp 2.500.000</option>
-                            <option value="3500000">Under Rp 3.500.000</option>
-                            <option value="5000000">Under Rp 5.000.000</option>
+                            <option value="1500000">Up to Rp 1.500.000</option>
+                            <option value="2500000">Up to Rp 2.500.000</option>
+                            <option value="3500000">Up to Rp 3.500.000</option>
+                            <option value="5000000">Up to Rp 5.000.000</option>
                         </select>
                     </div>
-                    <button type="submit"
-                            class="w-full bg-cyan border-[3px] border-black rounded-xl px-4 py-3 font-black uppercase shadow-[4px_4px_0px_#000] hover:-translate-y-0.5 active:translate-y-0 active:shadow-none transition">
-                        Search rooms
-                    </button>
-                </form>
 
-                <div class="mt-4 flex flex-wrap gap-2">
+                    <div class="px-3.5 py-2 sm:py-1.5">
+                        <label for="home-start-date" class="block text-[11px] font-bold uppercase tracking-wider text-stone-500">Move-in date</label>
+                        <input id="home-start-date" name="start_date" type="date" min="{{ now()->toDateString() }}"
+                               class="w-full border-0 bg-transparent p-0 text-sm font-medium text-ink focus:ring-0">
+                    </div>
+
+                    <div class="sm:pl-2">
+                        <button type="submit"
+                                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl sm:rounded-full bg-brand-700 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-brand-800 transition">
+                            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+                            </svg>
+                            Search
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            {{-- Quick Facility Chips --}}
+            @if ($facilities->isNotEmpty())
+                <div class="mt-5 flex flex-wrap items-center justify-center gap-2 max-w-3xl mx-auto">
+                    <span class="text-xs font-medium text-stone-500 mr-1">Popular filters:</span>
                     @foreach ($facilities as $facility)
                         <a href="{{ route('rooms.index', ['facilities' => [$facility->id]]) }}"
-                           class="border-2 border-black rounded-full px-2.5 py-1 text-[11px] font-bold bg-canvas hover:bg-yellow transition">
-                            &#10003; {{ $facility->name }}
+                           class="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-white px-3 py-1 text-xs font-medium text-stone-700 shadow-sm hover:border-brand-600 hover:text-brand-700 transition">
+                            {{ $facility->name }}
                         </a>
                     @endforeach
                 </div>
-            </div>
+            @endif
         </div>
     </section>
 
-    {{-- Latest rooms bento --}}
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-16">
-        <div class="flex items-end justify-between gap-4">
-            <h2 class="font-display text-2xl sm:text-3xl font-black uppercase">Top recommendations</h2>
-            <a href="{{ route('rooms.index') }}" class="font-bold underline underline-offset-4">View all</a>
+    {{-- Latest Rooms Grid --}}
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-14">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-ink">Latest available rooms</h2>
+                <p class="mt-1 text-sm text-stone-600">Freshly listed rooms with transparent utilities and real tenant ratings.</p>
+            </div>
+            <a href="{{ route('rooms.index') }}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:text-brand-800 transition">
+                Explore all rooms &rarr;
+            </a>
         </div>
 
         @if ($rooms->isEmpty())
-            <div class="mt-6 bg-white border-[3px] border-black rounded-2xl p-10 text-center shadow-[4px_4px_0px_#000]">
-                <p class="font-display text-xl font-black uppercase">No rooms yet</p>
-                <p class="text-neutral-600 mt-2">Owners haven't listed any rooms yet. Check back soon.</p>
+            <div class="mt-8 kh-card p-12 text-center">
+                <p class="text-lg font-bold text-ink">No rooms listed yet</p>
+                <p class="text-sm text-stone-600 mt-1">Owners haven't published any rooms yet. Check back soon.</p>
             </div>
         @else
-            @php $featured = $rooms->first(); @endphp
-            <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                <a href="{{ route('rooms.show', $featured) }}"
-                   class="sm:col-span-2 lg:row-span-2 flex flex-col bg-white border-[4px] border-black rounded-3xl shadow-[8px_8px_0px_#000] overflow-hidden hover:-translate-y-1 hover:shadow-[10px_10px_0px_#000] transition">
-                    <div class="relative">
-                        @if ($cover = $featured->coverPhoto())
-                            <img src="{{ $cover->url() }}" alt="{{ $featured->name }}" class="w-full h-56 object-cover border-b-[3px] border-black">
-                        @else
-                            <div class="w-full h-56 bg-lilac border-b-[3px] border-black flex items-center justify-center font-display font-black uppercase">No photo</div>
-                        @endif
-                        <span class="absolute top-3 left-3 bg-pink border-2 border-black rounded-full px-3 py-1 text-[10px] font-black uppercase shadow-[2px_2px_0px_#000]">
-                            Top recommendation
-                        </span>
-                        <span class="absolute bottom-3 right-3 bg-yellow border-[3px] border-black rounded-xl px-3 py-1.5 font-black shadow-[3px_3px_0px_#000]">
-                            {{ \App\Support\Money::format($featured->price_monthly) }}<span class="text-xs">/mo</span>
-                        </span>
-                    </div>
-                    <div class="p-5 flex flex-col flex-1">
-                        <h3 class="font-display text-2xl font-black uppercase leading-tight">{{ $featured->name }}</h3>
-                        <p class="text-sm text-neutral-600 mt-1">{{ $featured->building->name }} &middot; {{ $featured->building->city }}, {{ $featured->building->province }}</p>
-
-                        @if ($featured->facilities->isNotEmpty())
-                            <div class="mt-4 grid grid-cols-2 gap-2">
-                                @foreach ($featured->facilities->take(6) as $facility)
-                                    <span class="border-2 border-black rounded-lg px-2 py-1 text-xs font-bold bg-canvas">{{ $facility->name }}</span>
-                                @endforeach
-                            </div>
-                        @endif
-
-                        <div class="mt-auto pt-5 flex flex-wrap gap-3">
-                            <span class="bg-white border-[3px] border-black rounded-xl px-4 py-2 font-bold uppercase shadow-[3px_3px_0px_#000]">
-                                View details
-                            </span>
-                            <span class="bg-yellow border-[3px] border-black rounded-xl px-4 py-2 font-black uppercase shadow-[3px_3px_0px_#000]">
-                                Book now
-                            </span>
-                        </div>
-                    </div>
-                </a>
-
-                @foreach ($rooms->skip(1) as $room)
+            <div class="mt-7 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                @foreach ($rooms as $room)
                     <x-room-card :room="$room" />
                 @endforeach
             </div>
         @endif
     </section>
 
-    {{-- Info bento --}}
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 grid gap-5 md:grid-cols-3">
-        <div class="bg-mint border-[3px] border-black rounded-2xl shadow-[4px_4px_0px_#000] p-5">
-            <h3 class="font-display text-lg font-black uppercase">Popular cities</h3>
-            <ul class="mt-3 space-y-2">
-                @forelse ($cities as $city)
-                    <li>
-                        <a href="{{ route('rooms.index', ['city' => $city->city]) }}"
-                           class="flex items-center justify-between border-2 border-black rounded-lg px-3 py-1.5 bg-white font-bold text-sm hover:bg-yellow transition">
-                            <span>{{ $city->city }}</span>
-                            <span class="border-2 border-black rounded-full px-2 text-xs">{{ $city->buildings_count }}</span>
-                        </a>
-                    </li>
-                @empty
-                    <li class="text-sm font-bold">No cities yet.</li>
-                @endforelse
-            </ul>
-        </div>
-
-        <div class="bg-yellow border-[3px] border-black rounded-2xl shadow-[4px_4px_0px_#000] p-5 flex flex-col justify-between">
-            <div>
-                <span class="inline-flex items-center gap-2 text-xs font-black uppercase">
-                    <span class="w-2.5 h-2.5 rounded-full bg-coral border border-black animate-pulse"></span> Live now
-                </span>
-                <p class="font-display text-5xl font-black mt-2">{{ $availableRooms }}</p>
-                <p class="text-sm font-bold">exclusive rooms available</p>
+    {{-- Browse by City --}}
+    @if ($cities->isNotEmpty())
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-16">
+            <div class="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold tracking-tight text-ink">Browse by city</h2>
+                    <p class="mt-1 text-sm text-stone-600">Jump straight into active kost neighborhoods.</p>
+                </div>
             </div>
-            <a href="{{ route('rooms.index') }}" class="mt-4 inline-block font-black uppercase underline underline-offset-4">Grab one &rarr;</a>
-        </div>
 
-        <div class="bg-coral border-[3px] border-black rounded-2xl shadow-[4px_4px_0px_#000] p-5 text-white" x-data="{ copied: false }">
-            <span class="inline-block bg-white text-onyx border-2 border-black rounded-full px-3 py-1 text-[10px] font-black uppercase">Hot promo</span>
-            <h3 class="font-display text-lg font-black uppercase mt-3">Student ticket</h3>
-            <p class="text-sm font-medium">Use this code for your move-in perk.</p>
-            <p class="font-display text-2xl font-black tracking-widest mt-3">kostHUNT20</p>
-            <button type="button"
-                    @click="navigator.clipboard.writeText('kostHUNT20'); copied = true; setTimeout(() => copied = false, 2000)"
-                    class="mt-3 bg-white text-onyx border-2 border-black rounded-lg px-3 py-1.5 text-sm font-bold uppercase shadow-[2px_2px_0px_#000] hover:-translate-y-0.5 transition">
-                <span x-show="! copied">Copy code</span>
-                <span x-show="copied" x-cloak>Copied!</span>
-            </button>
-        </div>
-    </section>
-
-    {{-- Facility spotlight --}}
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
-        <div class="bg-lilac border-[3px] border-black rounded-2xl shadow-[4px_4px_0px_#000] p-6">
-            <h3 class="font-display text-lg font-black uppercase">Everything students actually need</h3>
-            <div class="mt-4 flex flex-wrap gap-2">
-                @foreach ($facilities as $facility)
-                    <span class="bg-white border-2 border-black rounded-full px-3 py-1 text-sm font-bold">{{ $facility->name }}</span>
+            <div class="mt-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+                @foreach ($cities as $city)
+                    <a href="{{ route('rooms.index', ['city' => $city->city]) }}"
+                       class="group kh-card p-4 hover:shadow-card-hover hover:-translate-y-0.5 transition">
+                        <div class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-700 group-hover:bg-brand-700 group-hover:text-white transition">
+                            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
+                            </svg>
+                        </div>
+                        <p class="mt-3 font-bold text-sm text-ink group-hover:text-brand-700 transition truncate">{{ $city->city }}</p>
+                        <p class="text-xs text-stone-500 mt-0.5">{{ $city->buildings_count }} {{ \Illuminate\Support\Str::plural('building', $city->buildings_count) }}</p>
+                    </a>
                 @endforeach
             </div>
+        </section>
+    @endif
+
+    {{-- How kostHUNT Works --}}
+    <section id="how-it-works" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-20">
+        <div class="max-w-2xl">
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-ink">How kostHUNT works</h2>
+            <p class="mt-2 text-sm text-stone-600">Everything you need from finding a room to managing your stay — without messy spreadsheets or middlemen.</p>
+        </div>
+
+        <div class="mt-8 grid gap-6 md:grid-cols-3">
+            <div class="kh-card p-6">
+                <div class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-700 font-bold text-sm">01</div>
+                <h3 class="mt-4 text-lg font-bold text-ink">Compare with full clarity</h3>
+                <p class="mt-2 text-sm text-stone-600 leading-relaxed">Filter by city, budget, move-in date, and facilities. See room size, electricity/water inclusion, house rules, and verified tenant reviews upfront.</p>
+            </div>
+            <div class="kh-card p-6">
+                <div class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-700 font-bold text-sm">02</div>
+                <h3 class="mt-4 text-lg font-bold text-ink">Book &amp; chat directly</h3>
+                <p class="mt-2 text-sm text-stone-600 leading-relaxed">Reserve monthly or yearly stays with automatic date-overlap protection, or message the property owner directly before committing.</p>
+            </div>
+            <div class="kh-card p-6">
+                <div class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-700 font-bold text-sm">03</div>
+                <h3 class="mt-4 text-lg font-bold text-ink">Manage your whole stay</h3>
+                <p class="mt-2 text-sm text-stone-600 leading-relaxed">Track rent invoices, renew your lease, submit maintenance requests, or request early move-out from one clean portal.</p>
+            </div>
         </div>
     </section>
 
-    {{-- Value props --}}
-    <section id="why" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-16">
-        <h2 class="font-display text-2xl sm:text-3xl font-black uppercase">Why kostHUNT!</h2>
-        <div class="mt-6 grid gap-5 md:grid-cols-3">
-            <div class="bg-white border-[3px] border-black rounded-2xl shadow-[4px_4px_0px_#000] p-6">
-                <div class="w-10 h-10 bg-mint border-2 border-black rounded-lg flex items-center justify-center font-black">100%</div>
-                <h3 class="font-display text-lg font-black uppercase mt-3">Verified &amp; real</h3>
-                <p class="text-sm text-neutral-700 mt-1">Every room is checked so you know what you're getting.</p>
+    {{-- Owner CTA Banner --}}
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-16">
+        <div class="rounded-3xl bg-brand-900 p-8 sm:p-12 text-white shadow-card flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
+            <div class="max-w-xl">
+                <span class="inline-flex items-center rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-brand-100 ring-1 ring-inset ring-white/15">
+                    For boarding house owners
+                </span>
+                <h2 class="mt-4 text-2xl sm:text-3xl font-bold tracking-tight">Own a kost? Manage every room in one workspace.</h2>
+                <p class="mt-2 text-sm text-brand-100/85 leading-relaxed">
+                    List buildings and rooms, track monthly occupancy and income, record invoice payments, and handle maintenance tickets effortlessly.
+                </p>
             </div>
-            <div class="bg-white border-[3px] border-black rounded-2xl shadow-[4px_4px_0px_#000] p-6">
-                <div class="w-10 h-10 bg-yellow border-2 border-black rounded-lg flex items-center justify-center font-black">0</div>
-                <h3 class="font-display text-lg font-black uppercase mt-3">Zero admin fees</h3>
-                <p class="text-sm text-neutral-700 mt-1">Transparent prices with no surprise admin charges.</p>
-            </div>
-            <div class="bg-white border-[3px] border-black rounded-2xl shadow-[4px_4px_0px_#000] p-6">
-                <div class="w-10 h-10 bg-pink border-2 border-black rounded-lg flex items-center justify-center font-black">&#9829;</div>
-                <h3 class="font-display text-lg font-black uppercase mt-3">Fun community</h3>
-                <p class="text-sm text-neutral-700 mt-1">Chat directly with owners and settle in with confidence.</p>
+            <div class="flex flex-wrap gap-3 shrink-0">
+                @auth
+                    <a href="{{ auth()->user()->isOwner() ? route('owner.dashboard') : route('dashboard') }}"
+                       class="inline-flex items-center justify-center rounded-xl bg-white px-5 py-3 text-sm font-semibold text-brand-900 shadow-sm hover:bg-brand-50 transition">
+                        Go to dashboard &rarr;
+                    </a>
+                @else
+                    <a href="{{ route('register') }}"
+                       class="inline-flex items-center justify-center rounded-xl bg-white px-5 py-3 text-sm font-semibold text-brand-900 shadow-sm hover:bg-brand-50 transition">
+                        List your kost
+                    </a>
+                    <a href="{{ route('login') }}"
+                       class="inline-flex items-center justify-center rounded-xl border border-white/25 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10 transition">
+                        Owner sign in
+                    </a>
+                @endauth
             </div>
         </div>
     </section>

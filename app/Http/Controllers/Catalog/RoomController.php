@@ -6,6 +6,8 @@ namespace App\Http\Controllers\Catalog;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Catalog\RoomSearchRequest;
+use App\Models\Booking;
+use App\Models\Building;
 use App\Models\Facility;
 use App\Models\Room;
 use Illuminate\Http\Request;
@@ -31,6 +33,8 @@ class RoomController extends Controller
         return view('catalog.rooms.index', [
             'rooms' => $rooms,
             'facilities' => Facility::query()->orderBy('name')->get(),
+            'cities' => Building::query()->distinct()->orderBy('city')->pluck('city'),
+            'provinces' => Building::query()->distinct()->orderBy('province')->pluck('province'),
             'filters' => $filters,
         ]);
     }
@@ -48,9 +52,20 @@ class RoomController extends Controller
             $isFavorited = $user->favoriteRooms()->where('rooms.id', $room->id)->exists();
         }
 
+        $bookedRanges = $room->currentBookings
+            ->sortBy('start_date')
+            ->values()
+            ->map(fn (Booking $booking): array => [
+                'start' => $booking->start_date->format('d M Y'),
+                'end' => $booking->end_date->format('d M Y'),
+                'status' => $booking->status->label(),
+            ])
+            ->all();
+
         return view('catalog.rooms.show', [
             'room' => $room,
             'isFavorited' => $isFavorited,
+            'bookedRanges' => $bookedRanges,
         ]);
     }
 }

@@ -35,11 +35,11 @@ enum BookingStatus: string
     public function badgeClasses(): string
     {
         return match ($this) {
-            self::Upcoming => 'bg-yellow text-black',
-            self::Active => 'bg-mint text-black',
-            self::TerminationRequested => 'bg-coral text-white',
-            self::Completed => 'bg-lilac text-black',
-            self::Terminated => 'bg-gray-200 text-gray-700',
+            self::Upcoming => 'bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-600/20',
+            self::Active => 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20',
+            self::TerminationRequested => 'bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-600/20',
+            self::Completed => 'bg-sky-50 text-sky-700 ring-1 ring-inset ring-sky-600/20',
+            self::Terminated => 'bg-stone-100 text-stone-600 ring-1 ring-inset ring-stone-500/20',
         };
     }
 }

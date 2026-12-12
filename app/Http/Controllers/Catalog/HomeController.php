@@ -20,7 +20,7 @@ class HomeController extends Controller
             ->withAvg('reviews', 'rating')
             ->withCount('reviews')
             ->latest()
-            ->take(5)
+            ->take(6)
             ->get();
 
         $facilities = Facility::query()->orderBy('name')->take(8)->get();
@@ -30,8 +30,13 @@ class HomeController extends Controller
             ->selectRaw('count(*) as buildings_count')
             ->groupBy('city')
             ->orderByDesc('buildings_count')
-            ->take(4)
+            ->take(6)
             ->get();
+
+        $citiesList = Building::query()
+            ->distinct()
+            ->orderBy('city')
+            ->pluck('city');
 
         $availableRooms = Room::query()->active()->count();
 
@@ -39,6 +44,7 @@ class HomeController extends Controller
             'rooms' => $rooms,
             'facilities' => $facilities,
             'cities' => $cities,
+            'citiesList' => $citiesList,
             'availableRooms' => $availableRooms,
         ]);
     }

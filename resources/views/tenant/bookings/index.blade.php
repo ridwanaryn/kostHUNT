@@ -1,46 +1,50 @@
 <x-app-layout>
     <x-slot name="header">
         <div class="flex flex-wrap items-center justify-between gap-3">
-            <h2 class="font-display text-2xl font-black uppercase tracking-tight text-onyx">My Bookings</h2>
-            <a href="{{ route('rooms.index') }}"
-               class="bg-yellow border-2 border-black rounded-lg px-4 py-2 font-bold uppercase shadow-[3px_3px_0px_#000] hover:-translate-y-0.5 transition">
+            <div>
+                <h2 class="text-2xl font-bold tracking-tight text-ink">My bookings</h2>
+                <p class="text-sm text-stone-500 mt-0.5">Track your active, upcoming, and past kost stays.</p>
+            </div>
+            <a href="{{ route('rooms.index') }}" class="kh-btn-primary">
                 Browse rooms
             </a>
         </div>
     </x-slot>
 
     <div class="py-8">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-4">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
             @if ($bookings->isEmpty())
-                <div class="bg-white border-[3px] border-black rounded-2xl p-10 text-center shadow-[4px_4px_0px_#000]">
-                    <p class="font-display text-xl font-black uppercase">No bookings yet</p>
-                    <p class="text-neutral-600 mt-2">Find a room and book it instantly.</p>
-                    <a href="{{ route('rooms.index') }}" class="inline-block mt-4 bg-cyan border-2 border-black rounded-lg px-4 py-2 font-bold uppercase shadow-[3px_3px_0px_#000]">Find rooms</a>
+                <div class="kh-card p-12 text-center">
+                    <h3 class="text-lg font-bold text-ink">No bookings yet</h3>
+                    <p class="text-sm text-stone-600 mt-1">Find a room you like and reserve it online in seconds.</p>
+                    <a href="{{ route('rooms.index') }}" class="kh-btn-primary mt-5">Find rooms</a>
                 </div>
             @else
                 <div class="grid gap-4">
                     @foreach ($bookings as $booking)
                         <a href="{{ route('tenant.bookings.show', $booking) }}"
-                           class="block bg-white border-[3px] border-black rounded-2xl shadow-[4px_4px_0px_#000] p-5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#000] transition">
-                            <div class="flex flex-wrap items-center justify-between gap-3">
+                           class="kh-card p-5 hover:shadow-card-hover hover:-translate-y-0.5 transition block">
+                            <div class="flex flex-wrap items-start justify-between gap-3">
                                 <div>
-                                    <h3 class="font-display text-lg font-black uppercase">{{ $booking->room->name }}</h3>
-                                    <p class="text-sm text-neutral-600">{{ $booking->room->building->name }} &middot; {{ $booking->room->building->city }}</p>
+                                    <h3 class="text-base font-bold text-ink">{{ $booking->room->name }}</h3>
+                                    <p class="text-sm text-stone-600 mt-0.5">{{ $booking->room->building->name }} &middot; {{ $booking->room->building->city }}</p>
                                 </div>
-                                <span class="border-2 border-black rounded-full px-3 py-1 text-xs font-black uppercase {{ $booking->status->badgeClasses() }}">
+                                <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $booking->status->badgeClasses() }}">
                                     {{ $booking->status->label() }}
                                 </span>
                             </div>
-                            <div class="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm font-bold">
-                                <span>{{ $booking->start_date->format('d M Y') }} &rarr; {{ $booking->end_date->format('d M Y') }}</span>
-                                <span>{{ $booking->period_type->label() }} &times; {{ $booking->duration }}</span>
-                                <span>{{ \App\Support\Money::format($booking->rent_amount) }}</span>
+                            <div class="mt-4 pt-3 border-t border-stone-100 flex flex-wrap items-center justify-between gap-3 text-sm">
+                                <div class="flex flex-wrap gap-x-5 gap-y-1 text-stone-600">
+                                    <span>{{ $booking->start_date->format('d M Y') }} &rarr; {{ $booking->end_date->format('d M Y') }}</span>
+                                    <span>{{ $booking->period_type->label() }} &times; {{ $booking->duration }}</span>
+                                </div>
+                                <span class="font-bold text-ink">{{ \App\Support\Money::format($booking->rent_amount) }}</span>
                             </div>
                         </a>
                     @endforeach
                 </div>
 
-                <div class="mt-6">{{ $bookings->links() }}</div>
+                <div class="pt-2">{{ $bookings->links() }}</div>
             @endif
         </div>
     </div>

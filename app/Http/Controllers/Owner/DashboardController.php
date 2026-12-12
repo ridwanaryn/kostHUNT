@@ -23,6 +23,7 @@ class DashboardController extends Controller
 
         return view('owner.dashboard', [
             'summary' => $this->dashboard->summary($user),
+            'attention' => $this->dashboard->attention($user),
         ]);
     }
 }

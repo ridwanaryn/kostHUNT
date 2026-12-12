@@ -1,15 +1,18 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-display text-2xl font-black uppercase tracking-tight text-onyx">Bookings</h2>
+        <div>
+            <h2 class="text-2xl font-bold tracking-tight text-ink">Bookings</h2>
+            <p class="text-sm text-stone-500 mt-0.5">Review active stays, upcoming reservations, and termination requests.</p>
+        </div>
     </x-slot>
 
     <div class="py-8">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
             <form method="GET" action="{{ route('owner.bookings.index') }}"
-                  class="bg-white border-[3px] border-black rounded-2xl shadow-[4px_4px_0px_#000] p-5 grid gap-4 sm:grid-cols-4">
+                  class="kh-card p-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <div>
-                    <label for="building_id" class="block text-xs font-black uppercase text-neutral-600 mb-1">Building</label>
-                    <select id="building_id" name="building_id" class="w-full border-2 border-black rounded-lg px-3 py-2 bg-white">
+                    <label for="building_id" class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">Building</label>
+                    <select id="building_id" name="building_id" class="kh-input">
                         <option value="">All buildings</option>
                         @foreach ($buildings as $building)
                             <option value="{{ $building->id }}" @selected((int) ($filters['building_id'] ?? 0) === $building->id)>{{ $building->name }}</option>
@@ -17,8 +20,8 @@
                     </select>
                 </div>
                 <div>
-                    <label for="room_id" class="block text-xs font-black uppercase text-neutral-600 mb-1">Room</label>
-                    <select id="room_id" name="room_id" class="w-full border-2 border-black rounded-lg px-3 py-2 bg-white">
+                    <label for="room_id" class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">Room</label>
+                    <select id="room_id" name="room_id" class="kh-input">
                         <option value="">All rooms</option>
                         @foreach ($rooms as $room)
                             <option value="{{ $room->id }}" @selected((int) ($filters['room_id'] ?? 0) === $room->id)>{{ $room->name }}</option>
@@ -26,8 +29,8 @@
                     </select>
                 </div>
                 <div>
-                    <label for="status" class="block text-xs font-black uppercase text-neutral-600 mb-1">Status</label>
-                    <select id="status" name="status" class="w-full border-2 border-black rounded-lg px-3 py-2 bg-white">
+                    <label for="status" class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">Status</label>
+                    <select id="status" name="status" class="kh-input">
                         <option value="">All statuses</option>
                         @foreach (\App\Enums\BookingStatus::cases() as $status)
                             <option value="{{ $status->value }}" @selected(($filters['status'] ?? '') === $status->value)>{{ $status->label() }}</option>
@@ -35,47 +38,69 @@
                     </select>
                 </div>
                 <div class="flex items-end gap-3">
-                    <button type="submit" class="bg-cyan border-2 border-black rounded-lg px-4 py-2 font-black uppercase shadow-[3px_3px_0px_#000]">Filter</button>
-                    <a href="{{ route('owner.bookings.index') }}" class="font-bold underline">Reset</a>
+                    <button type="submit" class="kh-btn-primary">Filter</button>
+                    <a href="{{ route('owner.bookings.index') }}" class="kh-btn-secondary">Reset</a>
                 </div>
             </form>
 
             @if ($bookings->isEmpty())
-                <div class="bg-white border-[3px] border-black rounded-2xl p-10 text-center shadow-[4px_4px_0px_#000]">
-                    <p class="font-display text-xl font-black uppercase">No bookings found</p>
+                <div class="kh-card p-12 text-center">
+                    <h3 class="text-lg font-bold text-ink">No bookings found</h3>
+                    <p class="text-sm text-stone-600 mt-1">Bookings matching your filters will appear here.</p>
                 </div>
             @else
-                <div class="bg-white border-[3px] border-black rounded-2xl shadow-[4px_4px_0px_#000] overflow-x-auto">
-                    <table class="w-full text-sm">
-                        <thead>
-                            <tr class="text-left font-black uppercase text-xs text-neutral-600 border-b-2 border-black">
-                                <th class="p-4">Tenant</th>
-                                <th class="p-4">Room</th>
-                                <th class="p-4">Dates</th>
-                                <th class="p-4">Total</th>
-                                <th class="p-4">Status</th>
-                                <th class="p-4"></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($bookings as $booking)
-                                <tr class="border-b border-neutral-200">
-                                    <td class="p-4 font-bold">{{ $booking->tenant->name }}</td>
-                                    <td class="p-4">{{ $booking->room->name }}<br><span class="text-neutral-600">{{ $booking->room->building->name }}</span></td>
-                                    <td class="p-4">{{ $booking->start_date->format('d M Y') }} &rarr; {{ $booking->end_date->format('d M Y') }}</td>
-                                    <td class="p-4 font-bold">{{ \App\Support\Money::format($booking->rent_amount) }}</td>
-                                    <td class="p-4">
-                                        <span class="border-2 border-black rounded-full px-2 py-0.5 text-[10px] font-black uppercase {{ $booking->status->badgeClasses() }}">
-                                            {{ $booking->status->label() }}
-                                        </span>
-                                    </td>
-                                    <td class="p-4 text-right">
-                                        <a href="{{ route('owner.bookings.show', $booking) }}" class="font-bold underline">View</a>
-                                    </td>
+                <div class="kh-card overflow-hidden">
+                    <div class="hidden md:block overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead class="bg-stone-50/70">
+                                <tr class="text-left text-xs font-semibold uppercase tracking-wider text-stone-500 border-b border-stone-200">
+                                    <th class="px-6 py-3.5">Tenant</th>
+                                    <th class="px-6 py-3.5">Room</th>
+                                    <th class="px-6 py-3.5">Dates</th>
+                                    <th class="px-6 py-3.5">Total</th>
+                                    <th class="px-6 py-3.5">Status</th>
+                                    <th class="px-6 py-3.5"></th>
                                 </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody class="divide-y divide-stone-100">
+                                @foreach ($bookings as $booking)
+                                    <tr class="hover:bg-stone-50/60">
+                                        <td class="px-6 py-4 font-semibold text-ink">{{ $booking->tenant->name }}</td>
+                                        <td class="px-6 py-4">
+                                            <p class="font-medium text-ink">{{ $booking->room->name }}</p>
+                                            <p class="text-xs text-stone-500">{{ $booking->room->building->name }}</p>
+                                        </td>
+                                        <td class="px-6 py-4 text-stone-600">{{ $booking->start_date->format('d M Y') }} &rarr; {{ $booking->end_date->format('d M Y') }}</td>
+                                        <td class="px-6 py-4 font-bold text-ink">{{ \App\Support\Money::format($booking->rent_amount) }}</td>
+                                        <td class="px-6 py-4">
+                                            <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $booking->status->badgeClasses() }}">
+                                                {{ $booking->status->label() }}
+                                            </span>
+                                        </td>
+                                        <td class="px-6 py-4 text-right">
+                                            <a href="{{ route('owner.bookings.show', $booking) }}" class="text-xs font-semibold text-brand-700 hover:underline">View &rarr;</a>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="md:hidden divide-y divide-stone-100">
+                        @foreach ($bookings as $booking)
+                            <a href="{{ route('owner.bookings.show', $booking) }}" class="block p-4 hover:bg-stone-50">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="font-bold text-sm text-ink">{{ $booking->tenant->name }}</span>
+                                    <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $booking->status->badgeClasses() }}">{{ $booking->status->label() }}</span>
+                                </div>
+                                <p class="mt-1 text-xs text-stone-600">{{ $booking->room->name }} &middot; {{ $booking->room->building->name }}</p>
+                                <div class="mt-2 flex items-center justify-between text-xs text-stone-500">
+                                    <span>{{ $booking->start_date->format('d M Y') }} &rarr; {{ $booking->end_date->format('d M Y') }}</span>
+                                    <span class="text-sm font-bold text-ink">{{ \App\Support\Money::format($booking->rent_amount) }}</span>
+                                </div>
+                            </a>
+                        @endforeach
+                    </div>
                 </div>
 
                 <div>{{ $bookings->links() }}</div>

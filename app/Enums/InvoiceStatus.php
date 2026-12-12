@@ -20,8 +20,8 @@ enum InvoiceStatus: string
     public function badgeClasses(): string
     {
         return match ($this) {
-            self::Unpaid => 'bg-coral text-white',
-            self::Paid => 'bg-mint text-black',
+            self::Unpaid => 'bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-600/20',
+            self::Paid => 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20',
         };
     }
 }
